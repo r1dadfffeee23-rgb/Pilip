@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pilip 🐬 — social network</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --milk-50:#fffdf8; --milk-100:#fdf8ef; --milk-200:#f7eddc;
+    --milk-300:#eeddc2; --milk-400:#e3c9a4;
+    --rose-400:#e8a4b8; --rose-500:#d67f99; --rose-600:#b95f7e;
+    --ink:#4a3a30; --ink-soft:#8a7666;
+    --gold:#c9a35c;
+    --shadow-soft:0 18px 36px rgba(180,150,110,.18), 0 8px 16px rgba(180,150,110,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Georgia','Segoe UI',serif;
+    background:linear-gradient(160deg,var(--milk-50) 0%,var(--milk-100) 45%,var(--milk-200) 100%);
+    background-attachment:fixed;color:var(--ink);min-height:100vh;overflow-x:hidden;
+  }
+  .float{position:fixed;font-size:2rem;opacity:.35;pointer-events:none;z-index:0;
+    animation:floaty 7s ease-in-out infinite;filter:drop-shadow(3px 5px 4px rgba(180,150,110,.25));}
+  .f1{top:12%;left:6%;}.f2{top:68%;left:4%;animation-delay:1.3s;font-size:1.6rem;}
+  .f3{top:18%;right:6%;animation-delay:.7s;}.f4{top:78%;right:8%;animation-delay:2.1s;font-size:2.3rem;}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-20px) rotate(7deg);}}
+
+  nav{position:sticky;top:0;z-index:1000;background:rgba(255,253,248,.88);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--milk-300);display:flex;align-items:center;justify-content:space-between;
+    padding:.8rem 2rem;box-shadow:0 4px 16px rgba(180,150,110,.10);gap:1rem;flex-wrap:wrap;}
+  .logo{font-size:1.4rem;font-weight:700;letter-spacing:.5px;color:var(--rose-600);font-style:italic;}
+  .nav-right{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;}
+  .whoami{font-size:.85rem;font-weight:700;color:var(--ink-soft);}
+  .pill-btn{display:inline-block;text-decoration:none;border:none;cursor:pointer;font:inherit;font-weight:600;
+    font-size:.85rem;padding:.55rem 1.2rem;border-radius:999px;transition:transform .2s;}
+  .pill-btn.grad{color:#fff;background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
+    box-shadow:0 4px 12px rgba(214,127,153,.35);}
+  .pill-btn.ghost{color:var(--rose-600);background:#fff;border:1.5px solid var(--milk-300);}
+  .pill-btn:hover{transform:translateY(-2px);}
+  .pill-btn:disabled{opacity:.6;cursor:wait;transform:none;}
+
+  main{max-width:680px;margin:0 auto;padding:2.5rem 1.25rem 4rem;position:relative;z-index:1;}
+
+  .hero{text-align:center;margin-bottom:2rem;}
+  .hero h1{font-size:clamp(2rem,6vw,2.8rem);font-weight:700;font-style:italic;color:var(--rose-600);}
+  .hero p{margin-top:.6rem;color:var(--ink-soft);font-style:italic;}
+
+  .panel{background:#fff;border:1px solid var(--milk-300);border-radius:26px;
+    box-shadow:var(--shadow-soft);padding:1.8rem;margin-bottom:2rem;}
+  .panel h2{font-size:1.2rem;font-weight:700;color:var(--rose-600);font-style:italic;
+    margin-bottom:1rem;text-align:center;}
+  label{display:block;font-size:.78rem;font-weight:700;color:var(--rose-600);text-transform:uppercase;
+    letter-spacing:1px;margin:.8rem 0 .35rem;}
+  input,textarea{
+    width:100%;padding:.85rem 1rem;border:1.5px solid var(--milk-300);border-radius:14px;
+    font:inherit;font-size:.95rem;background:var(--milk-50);color:var(--ink);outline:none;
+    transition:border .2s, box-shadow .2s;}
+  input:focus,textarea:focus{border-color:var(--rose-400);box-shadow:0 0 0 4px var(--milk-100);}
+  textarea{min-height:110px;resize:vertical;}
+  .hint{font-size:.78rem;color:var(--ink-soft);text-align:right;margin-top:.3rem;}
+  .status{text-align:center;margin-top:.9rem;font-weight:700;font-size:.9rem;min-height:1.3rem;}
+  .status.ok{color:#15803d;}
+  .status.err{color:#b91c1c;}
+  .switch{text-align:center;margin-top:1rem;font-size:.88rem;color:var(--ink-soft);}
+  .switch button{border:none;background:none;font:inherit;font-weight:700;color:var(--rose-600);
+    cursor:pointer;text-decoration:underline;}
+  .full{width:100%;margin-top:1.2rem;}
+
+  .post{background:#fff;border:1px solid var(--milk-300);border-radius:20px;
+    box-shadow:var(--shadow-soft);padding:1.3rem 1.4rem;margin-bottom:1.2rem;}
+  .post-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem;}
+  .avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:1.15rem;color:#fff;font-weight:700;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
+    box-shadow:0 4px 10px rgba(214,127,153,.3);}
+  .author{font-weight:700;color:var(--rose-600);}
+  .when{font-size:.75rem;color:var(--ink-soft);}
+  .post-body{font-size:1.02rem;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;}
+  .post-actions{display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap;}
+  .act{border:1.5px solid var(--milk-300);background:var(--milk-50);color:var(--ink-soft);
+    font:inherit;font-size:.8rem;font-weight:700;padding:.4rem .9rem;border-radius:999px;cursor:pointer;
+    transition:transform .15s, background .15s;}
+  .act:hover{transform:translateY(-2px);background:var(--milk-100);}
+  .act.liked{color:var(--rose-600);border-color:var(--rose-400);background:#fff;}
+  .comments{margin-top:.9rem;border-top:1px dashed var(--milk-300);padding-top:.8rem;display:none;}
+  .comments.open{display:block;}
+  .comment{font-size:.88rem;padding:.45rem 0;border-bottom:1px dashed var(--milk-200);}
+  .comment:last-of-type{border-bottom:none;}
+  .comment b{color:var(--rose-600);}
+  .comment-form{display:flex;gap:.5rem;margin-top:.7rem;}
+  .comment-form input{flex:1 1 auto;padding:.6rem .8rem;font-size:.88rem;}
+  .comment-form .act{flex:0 0 auto;}
+
+  footer{text-align:center;padding:2rem;color:var(--ink-soft);font-weight:600;
+    border-top:1px solid var(--milk-300);margin-top:3rem;}
+
+  [hidden]{display:none!important;}
+  @media(max-width:600px){
+    nav{padding:.7rem 1rem;}
+    main{padding:1.8rem 1rem 3rem;}
+    .panel{padding:1.4rem;}
+  }
+</style>
+</head>
+<body>
+
+<div class="float f1">🐬</div>
+<div class="float f2">✨</div>
+<div class="float f3">💗</div>
+<div class="float f4">🥛</div>
+
+<nav>
+  <div class="logo">pilip 🐬</div>
+  <div class="nav-right">
+    <span class="whoami" id="whoami" hidden></span>
+    <button class="pill-btn grad" id="authToggleBtn" type="button">Log in</button>
+    <button class="pill-btn ghost" id="logoutBtn" type="button" hidden>Log out</button>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <h1>Welcome to Pilip</h1>
+    <p>a tiny cozy social network — post, like, comment 💗</p>
+  </section>
+
+  <!-- AUTH -->
+  <section class="panel" id="authPanel">
+    <h2 id="authTitle">Join Pilip 🐬</h2>
+    <form id="authForm" novalidate>
+      <label for="authName">Display name</label>
+      <input id="authName" type="text" maxlength="40" placeholder="e.g. Milk Star">
+
+      <label for="authEmail">Email</label>
+      <input id="authEmail" type="email" placeholder="you@example.com" required>
+
+      <label for="authPass">Password</label>
+      <input id="authPass" type="password" minlength="6" placeholder="at least 6 characters" required>
+
+      <button class="pill-btn grad full" type="submit" id="authSubmit">Create account 🐬</button>
+      <div class="status" id="authStatus" role="status" aria-live="polite"></div>
+      <div class="switch" id="authSwitch">
+        Already have an account? <button type="button" id="switchMode">Log in</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- COMPOSER -->
+  <section class="panel" id="composerPanel" hidden>
+    <h2>What's new? ✨</h2>
+    <form id="postForm" novalidate>
+      <textarea id="postBody" maxlength="500" placeholder="Share something cozy…" required></textarea>
+      <div class="hint"><span id="charsLeft">500</span> characters left</div>
+      <button class="pill-btn grad full" type="submit" id="postBtn">Post it 🐬</button>
+      <div class="status" id="postStatus" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <!-- FEED -->
+  <section id="feed">
+    <h2 style="text-align:center;font-style:italic;color:var(--rose-600);margin-bottom:1.2rem;">The feed 🌸</h2>
+    <div id="feedList"></div>
+  </section>
+</main>
+
+<footer>pilip 🐬 · made with milk and love · powered by Supabase</footer>
+
+<script>
+  // SUPABASE SETTINGS (Pilip project)
+  var SUPABASE_URL = "https://zwlcrzxjgbdtkoitrzay.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_RX35Bj_nV4Rg1wQSA6sRMg_fYvoexG5";
+
+  var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  // ---------- elements ----------
+  var whoami = document.getElementById("whoami");
+  var authToggleBtn = document.getElementById("authToggleBtn");
+  var logoutBtn = document.getElementById("logoutBtn");
+  var authPanel = document.getElementById("authPanel");
+  var authTitle = document.getElementById("authTitle");
+  var authForm = document.getElementById("authForm");
+  var authName = document.getElementById("authName");
+  var authEmail = document.getElementById("authEmail");
+  var authPass = document.getElementById("authPass");
+  var authSubmit = document.getElementById("authSubmit");
+  var authStatus = document.getElementById("authStatus");
+  var switchModeBtn = document.getElementById("switchMode");
+  var authSwitch = document.getElementById("authSwitch");
+  var composerPanel = document.getElementById("composerPanel");
+  var postForm = document.getElementById("postForm");
+  var postBody = document.getElementById("postBody");
+  var charsLeft = document.getElementById("charsLeft");
+  var postBtn = document.getElementById("postBtn");
+  var postStatus = document.getElementById("postStatus");
+  var feedList = document.getElementById("feedList");
+
+  var currentUser = null;
+  var signupMode = true;
+  var likedPostIds = {};
+
+  function setAuthStatus(text, type) {
+    authStatus.textContent = text;
+    authStatus.className = "status" + (type ? " " + type : "");
+  }
+  function setPostStatus(text, type) {
+    postStatus.textContent = text;
+    postStatus.className = "status" + (type ? " " + type : "");
+  }
+
+  // ---------- auth panel mode ----------
+  function setMode(signup) {
+    signupMode = signup;
+    authTitle.textContent = signup ? "Join Pilip 🐬" : "Welcome back 💗";
+    authSubmit.textContent = signup ? "Create account 🐬" : "Log in 💗";
+    authName.parentElement.hidden = !signup;
+    authSwitch.firstChild.textContent = signup
+      ? "Already have an account? "
+      : "New here? ";
+    switchModeBtn.textContent = signup ? "Log in" : "Create account";
+    setAuthStatus("");
+  }
+  switchModeBtn.addEventListener("click", function () { setMode(!signupMode); });
+
+  authToggleBtn.addEventListener("click", function () {
+    if (currentUser) return;
+    authPanel.hidden = !authPanel.hidden;
+    authPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // ---------- auth ----------
+  authForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var email = authEmail.value.trim();
+    var pass = authPass.value;
+    var name = authName.value.trim();
+
+    if (!email || !pass) {
+      setAuthStatus("Please fill in your email and password.", "err");
+      return;
+    }
+    if (signupMode && !name) {
+      setAuthStatus("Please pick a display name.", "err");
+      return;
+    }
+
+    authSubmit.disabled = true;
+    setAuthStatus(signupMode ? "Creating your account…" : "Logging in…");
+
+    var error = null;
+    try {
+      if (signupMode) {
+        var res = await client.auth.signUp({
+          email: email,
+          password: pass,
+          options: { data: { username: name.slice(0, 40) } }
+        });
+        error = res.error;
+      } else {
+        var res2 = await client.auth.signInWithPassword({ email: email, password: pass });
+        error = res2.error;
+      }
+    } catch (err) {
+      error = err;
+    }
+
+    authSubmit.disabled = false;
+
+    if (error) {
+      setAuthStatus(error.message, "err");
+      return;
+    }
+
+    if (signupMode) {
+      setAuthStatus("Account created! Check your email for a confirmation link, then log in 💌", "ok");
+      setMode(false);
+    }
+  });
+
+  logoutBtn.addEventListener("click", async function () {
+    await client.auth.signOut();
+  });
+
+  client.auth.onAuthStateChange(function (_event, session) {
+    currentUser = session ? session.user : null;
+    renderAuthState();
+    loadFeed();
+  });
+
+  function myUsername() {
+    if (!currentUser) return "";
+    var meta = currentUser.user_metadata || {};
+    return meta.username || (currentUser.email || "someone").split("@")[0];
+  }
+
+  function renderAuthState() {
+    if (currentUser) {
+      whoami.hidden = false;
+      whoami.textContent = "🐬 " + myUsername();
+      authToggleBtn.hidden = true;
+      logoutBtn.hidden = false;
+      authPanel.hidden = true;
+      composerPanel.hidden = false;
+    } else {
+      whoami.hidden = true;
+      authToggleBtn.hidden = false;
+      authToggleBtn.textContent = "Log in";
+      logoutBtn.hidden = true;
+      authPanel.hidden = false;
+      composerPanel.hidden = true;
+    }
+  }
+
+  // ---------- composer ----------
+  postBody.addEventListener("input", function () {
+    charsLeft.textContent = String(500 - postBody.value.length);
+  });
+
+  postForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var text = postBody.value.trim();
+    if (!currentUser) { setPostStatus("Log in first 💗", "err"); return; }
+    if (!text) { setPostStatus("Write something first ✨", "err"); return; }
+
+    postBtn.disabled = true;
+    postBtn.textContent = "posting…";
+
+    var error = null;
+    try {
+      var res = await client.from("posts").insert({
+        user_id: currentUser.id,
+        username: myUsername().slice(0, 40),
+        body: text.slice(0, 500)
+      });
+      error = res.error;
+    } catch (err) {
+      error = err;
+    }
+
+    postBtn.disabled = false;
+    postBtn.textContent = "Post it 🐬";
+
+    if (error) { setPostStatus(error.message, "err"); return; }
+
+    postForm.reset();
+    charsLeft.textContent = "500";
+    setPostStatus("Posted! 🐬✨", "ok");
+    await loadFeed();
+    setTimeout(function () { setPostStatus(""); }, 2500);
+  });
+
+  // ---------- helpers ----------
+  function escapeHtml(text) {
+    var div = document.createElement("div");
+    div.textContent = text || "";
+    return div.innerHTML;
+  }
+
+  function timeAgo(value) {
+    var then = new Date(value).getTime();
+    if (Number.isNaN(then)) return "";
+    var s = Math.max(1, Math.floor((Date.now() - then) / 1000));
+    if (s < 60) return s + "s ago";
+    if (s < 3600) return Math.floor(s / 60) + "m ago";
+    if (s < 86400) return Math.floor(s / 3600) + "h ago";
+    return Math.floor(s / 86400) + "d ago";
+  }
+
+  function initialOf(name) {
+    return (name || "?").trim().charAt(0).toUpperCase() || "?";
+  }
+
+  // ---------- feed ----------
+  async function loadFeed() {
+    var data = null, error = null;
+    try {
+      var res = await client
+        .from("posts")
+        .select("id, user_id, username, body, created_at, likes(count), comments(id)")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      data = res.data; error = res.error;
+    } catch (err) {
+      error = err;
+    }
+
+    if (error) {
+      console.error(error);
+      feedList.replaceChildren();
+      var errBox = document.createElement("div");
+      errBox.className = "post";
+      errBox.innerHTML = "<b>Could not load the feed.</b><br><span style=\"color:#8a7666;font-size:.88rem;\">" +
+        "Did you run the Pilip SQL in Supabase? Is the publishable key correct?</span>";
+      feedList.appendChild(errBox);
+      return;
+    }
+
+    // my likes (for highlighting)
+    likedPostIds = {};
+    if (currentUser) {
+      try {
+        var mine = await client.from("likes").select("post_id").eq("user_id", currentUser.id);
+        if (mine.data) mine.data.forEach(function (l) { likedPostIds[l.post_id] = true; });
+      } catch (e) {}
+    }
+
+    renderFeed(data || []);
+  }
+
+  function renderFeed(rows) {
+    feedList.replaceChildren();
+
+    if (!rows.length) {
+      var empty = document.createElement("div");
+      empty.className = "post";
+      empty.innerHTML = "<b>No posts yet 🌱</b><br><span style=\"color:#8a7666;font-size:.88rem;\">" +
+        "Be the very first — post something cozy!</span>";
+      feedList.appendChild(empty);
+      return;
+    }
+
+    rows.forEach(function (row) {
+      var likeCount = (row.likes && row.likes[0] && row.likes[0].count) || 0;
+      var commentCount = (row.comments && row.comments.length) || 0;
+      var isLiked = !!likedPostIds[row.id];
+
+      var post = document.createElement("article");
+      post.className = "post";
+
+      var head = document.createElement("div");
+      head.className = "post-head";
+      var av = document.createElement("div");
+      av.className = "avatar";
+      av.textContent = initialOf(row.username);
+      var meta = document.createElement("div");
+      var au = document.createElement("div");
+      au.className = "author";
+      au.textContent = row.username || "someone";
+      var wh = document.createElement("div");
+      wh.className = "when";
+      wh.textContent = timeAgo(row.created_at);
+      meta.appendChild(au); meta.appendChild(wh);
+      head.appendChild(av); head.appendChild(meta);
+
+      var body = document.createElement("div");
+      body.className = "post-body";
+      body.textContent = row.body;
+
+      var actions = document.createElement("div");
+      actions.className = "post-actions";
+
+      var likeBtn = document.createElement("button");
+      likeBtn.type = "button";
+      likeBtn.className = "act" + (isLiked ? " liked" : "");
+      likeBtn.textContent = (isLiked ? "💗 Liked" : "🤍 Like") + " · " + likeCount;
+      likeBtn.addEventListener("click", function () { toggleLike(row.id, likeBtn); });
+
+      var commentBtn = document.createElement("button");
+      commentBtn.type = "button";
+      commentBtn.className = "act";
+      commentBtn.textContent = "💬 Comments · " + commentCount;
+
+      actions.appendChild(likeBtn);
+      actions.appendChild(commentBtn);
+
+      var box = document.createElement("div");
+      box.className = "comments";
+
+      commentBtn.addEventListener("click", function () {
+        box.classList.toggle("open");
+        if (box.classList.contains("open") && !box.dataset.loaded) {
+          loadComments(row.id, box);
+        }
+      });
+
+      post.appendChild(head);
+      post.appendChild(body);
+      post.appendChild(actions);
+      post.appendChild(box);
+      feedList.appendChild(post);
+    });
+  }
+
+  // ---------- likes ----------
+  async function toggleLike(postId, btn) {
+    if (!currentUser) {
+      btn.textContent = "Log in to like 💗";
+      setTimeout(function () { loadFeed(); }, 1200);
+      return;
+    }
+    var wasLiked = btn.classList.contains("liked");
+    btn.disabled = true;
+
+    try {
+      if (wasLiked) {
+        await client.from("likes").delete()
+          .eq("post_id", postId).eq("user_id", currentUser.id);
+      } else {
+        await client.from("likes").insert({ post_id: postId, user_id: currentUser.id });
+      }
+    } catch (e) {
+      console.error(e);
+    }
+
+    btn.disabled = false;
+    await loadFeed();
+  }
+
+  // ---------- comments ----------
+  async function loadComments(postId, box) {
+    box.textContent = "loading comments…";
+    var data = null, error = null;
+    try {
+      var res = await client
+        .from("comments")
+        .select("id, username, body, created_at")
+        .eq("post_id", postId)
+        .order("created_at", { ascending: true })
+        .limit(50);
+      data = res.data; error = res.error;
+    } catch (err) {
+      error = err;
+    }
+
+    box.replaceChildren();
+    if (error) {
+      box.textContent = "Could not load comments.";
+      return;
+    }
+
+    (data || []).forEach(function (c) {
+      var item = document.createElement("div");
+      item.className = "comment";
+      var b = document.createElement("b");
+      b.textContent = c.username || "someone";
+      item.appendChild(b);
+      item.appendChild(document.createTextNode(" " + c.body));
+      box.appendChild(item);
+    });
+
+    if (!data || !data.length) {
+      var none = document.createElement("div");
+      none.className = "comment";
+      none.textContent = "No comments yet — start the chat 💬";
+      box.appendChild(none);
+    }
+
+    var form = document.createElement("form");
+    form.className = "comment-form";
+    var input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 300;
+    input.placeholder = currentUser ? "Write a comment…" : "Log in to comment 💗";
+    var send = document.createElement("button");
+    send.type = "submit";
+    send.className = "act";
+    send.textContent = "Send 💗";
+    form.appendChild(input);
+    form.appendChild(send);
+    box.appendChild(form);
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (!currentUser) { input.placeholder = "Log in to comment 💗"; return; }
+      var text = input.value.trim();
+      if (!text) return;
+      send.disabled = true;
+
+      var error2 = null;
+      try {
+        var r2 = await client.from("comments").insert({
+          post_id: postId,
+          user_id: currentUser.id,
+          username: myUsername().slice(0, 40),
+          body: text.slice(0, 300)
+        });
+        error2 = r2.error;
+      } catch (err) {
+        error2 = err;
+      }
+
+      send.disabled = false;
+      if (!error2) loadComments(postId, box);
+      else input.placeholder = error2.message;
+    });
+
+    box.dataset.loaded = "1";
+  }
+
+  // ---------- start + auto-refresh ----------
+  renderAuthState();
+  loadFeed();
+  setInterval(loadFeed, 20000); // the feed refreshes itself every 20 s
+</script>
+
+</body>
+</html>
