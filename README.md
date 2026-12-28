@@ -5,10 +5,10 @@ Built as one static `index.html` (no build tools) + Supabase.
 
 ## What's inside
 
-- **Sign up / log in** — email + password (Supabase Auth), display name saved in user metadata
+- **Sign up / log in** — email + password (Supabase Auth) + a display name and a spirit-emoji avatar
 - **Feed** — latest 100 posts, auto-refreshes every 20 seconds
 - **Composer** — up to 500 characters with a live counter
-- **Likes** — toggle 💗/🤍 with live counters
+- **Emoji reactions** — six reactions (🐬 💗 ✨ 🥛 😂 😮) with live counters, yours glow
 - **Comments** — expandable threads on every post
 - Milky style, English, Georgia serif — matches the Wonygism family of sites
 
@@ -21,36 +21,39 @@ Supabase project: `https://zwlcrzxjgbdtkoitrzay.supabase.co` (publishable key is
 Supabase dashboard → project `zwlcrzxjgbdtkoitrzay` → **SQL Editor** → paste and run:
 
 ```sql
--- posts
+-- posts (with emoji avatars)
 create table if not exists public.posts (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   username text not null,
+  avatar text not null default '🐬',
   body text not null,
   created_at timestamptz not null default now()
 );
 
--- likes (one per user per post)
-create table if not exists public.likes (
+-- reactions (one emoji per user per post, many kinds)
+create table if not exists public.reactions (
   id bigint generated always as identity primary key,
   post_id bigint not null references public.posts(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
+  emoji text not null check (char_length(emoji) between 1 and 8),
   created_at timestamptz not null default now(),
-  unique (post_id, user_id)
+  unique (post_id, user_id, emoji)
 );
 
--- comments
+-- comments (with emoji avatars)
 create table if not exists public.comments (
   id bigint generated always as identity primary key,
   post_id bigint not null references public.posts(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   username text not null,
+  avatar text not null default '🐬',
   body text not null,
   created_at timestamptz not null default now()
 );
 
 alter table public.posts enable row level security;
-alter table public.likes enable row level security;
+alter table public.reactions enable row level security;
 alter table public.comments enable row level security;
 
 -- posts: everyone reads, logged-in users post (own rows only)
@@ -59,10 +62,10 @@ create policy "posts_insert" on public.posts for insert to authenticated
   with check (auth.uid() = user_id and char_length(body) between 1 and 500 and char_length(username) between 1 and 40);
 create policy "posts_delete" on public.posts for delete to authenticated using (auth.uid() = user_id);
 
--- likes: everyone reads, logged-in users like (own rows only)
-create policy "likes_select" on public.likes for select to anon, authenticated using (true);
-create policy "likes_insert" on public.likes for insert to authenticated with check (auth.uid() = user_id);
-create policy "likes_delete" on public.likes for delete to authenticated using (auth.uid() = user_id);
+-- reactions: everyone reads, logged-in users react (own rows only)
+create policy "reactions_select" on public.reactions for select to anon, authenticated using (true);
+create policy "reactions_insert" on public.reactions for insert to authenticated with check (auth.uid() = user_id);
+create policy "reactions_delete" on public.reactions for delete to authenticated using (auth.uid() = user_id);
 
 -- comments: everyone reads, logged-in users comment (own rows only)
 create policy "comments_select" on public.comments for select to anon, authenticated using (true);
@@ -71,7 +74,7 @@ create policy "comments_insert" on public.comments for insert to authenticated
 create policy "comments_delete" on public.comments for delete to authenticated using (auth.uid() = user_id);
 
 grant insert, select, update, delete on table public.posts to anon, authenticated;
-grant insert, select, update, delete on table public.likes to anon, authenticated;
+grant insert, select, update, delete on table public.reactions to anon, authenticated;
 grant insert, select, update, delete on table public.comments to anon, authenticated;
 ```
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pilip 🐬 — social network</title>
+<title>Pilip 🐬 — the coziest corner of the internet</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
@@ -13,51 +13,83 @@
     --ink:#4a3a30; --ink-soft:#8a7666;
     --gold:#c9a35c;
     --shadow-soft:0 18px 36px rgba(180,150,110,.18), 0 8px 16px rgba(180,150,110,.10);
+    --shadow-pop:0 22px 44px rgba(214,127,153,.28), 0 8px 18px rgba(180,150,110,.14);
   }
   *{margin:0;padding:0;box-sizing:border-box;}
   body{
-    font-family:'Georgia','Segoe UI',serif;
-    background:linear-gradient(160deg,var(--milk-50) 0%,var(--milk-100) 45%,var(--milk-200) 100%);
-    background-attachment:fixed;color:var(--ink);min-height:100vh;overflow-x:hidden;
+    font-family:'Georgia','Segoe UI',serif;color:var(--ink);min-height:100vh;overflow-x:hidden;
+    background:linear-gradient(120deg,#fffdf8,#fdf8ef,#f7eddc,#fdeef3,#fffdf8);
+    background-size:400% 400%;
+    animation:dream 18s ease infinite;
   }
-  .float{position:fixed;font-size:2rem;opacity:.35;pointer-events:none;z-index:0;
-    animation:floaty 7s ease-in-out infinite;filter:drop-shadow(3px 5px 4px rgba(180,150,110,.25));}
-  .f1{top:12%;left:6%;}.f2{top:68%;left:4%;animation-delay:1.3s;font-size:1.6rem;}
-  .f3{top:18%;right:6%;animation-delay:.7s;}.f4{top:78%;right:8%;animation-delay:2.1s;font-size:2.3rem;}
-  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-20px) rotate(7deg);}}
+  @keyframes dream{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
 
-  nav{position:sticky;top:0;z-index:1000;background:rgba(255,253,248,.88);backdrop-filter:blur(12px);
+  .float{position:fixed;font-size:2rem;opacity:.4;pointer-events:none;z-index:0;
+    animation:floaty 7s ease-in-out infinite;filter:drop-shadow(3px 5px 4px rgba(180,150,110,.25));}
+  .f1{top:12%;left:5%;font-size:2.6rem;}
+  .f2{top:64%;left:3%;animation-delay:1.3s;font-size:1.8rem;}
+  .f3{top:15%;right:6%;animation-delay:.7s;}
+  .f4{top:76%;right:7%;animation-delay:2.1s;font-size:2.6rem;}
+  .f5{top:40%;left:92%;animation-delay:3s;font-size:1.5rem;}
+  .f6{top:88%;left:12%;animation-delay:1.8s;}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-6deg);}50%{transform:translateY(-26px) rotate(8deg);}}
+
+  nav{position:sticky;top:0;z-index:1000;background:rgba(255,253,248,.88);backdrop-filter:blur(14px);
     border-bottom:1px solid var(--milk-300);display:flex;align-items:center;justify-content:space-between;
     padding:.8rem 2rem;box-shadow:0 4px 16px rgba(180,150,110,.10);gap:1rem;flex-wrap:wrap;}
-  .logo{font-size:1.4rem;font-weight:700;letter-spacing:.5px;color:var(--rose-600);font-style:italic;}
+  .logo{font-size:1.5rem;font-weight:700;letter-spacing:.5px;color:var(--rose-600);font-style:italic;
+    display:flex;align-items:center;gap:.4rem;}
+  .logo .dolphin{display:inline-block;animation:bounce 2.2s ease infinite;}
+  @keyframes bounce{0%,100%{transform:translateY(0) rotate(-8deg);}50%{transform:translateY(-7px) rotate(10deg);}}
   .nav-right{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;}
-  .whoami{font-size:.85rem;font-weight:700;color:var(--ink-soft);}
-  .pill-btn{display:inline-block;text-decoration:none;border:none;cursor:pointer;font:inherit;font-weight:600;
-    font-size:.85rem;padding:.55rem 1.2rem;border-radius:999px;transition:transform .2s;}
+  .whoami{font-size:.85rem;font-weight:700;color:var(--ink-soft);
+    background:#fff;border:1.5px solid var(--milk-300);border-radius:999px;padding:.45rem 1rem;}
+  .pill-btn{display:inline-block;border:none;cursor:pointer;font:inherit;font-weight:700;
+    font-size:.85rem;padding:.6rem 1.3rem;border-radius:999px;transition:transform .2s;}
   .pill-btn.grad{color:#fff;background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
-    box-shadow:0 4px 12px rgba(214,127,153,.35);}
+    box-shadow:0 6px 16px rgba(214,127,153,.4);}
   .pill-btn.ghost{color:var(--rose-600);background:#fff;border:1.5px solid var(--milk-300);}
-  .pill-btn:hover{transform:translateY(-2px);}
+  .pill-btn:hover{transform:translateY(-3px) scale(1.03);}
   .pill-btn:disabled{opacity:.6;cursor:wait;transform:none;}
 
-  main{max-width:680px;margin:0 auto;padding:2.5rem 1.25rem 4rem;position:relative;z-index:1;}
+  main{max-width:700px;margin:0 auto;padding:2.5rem 1.25rem 4rem;position:relative;z-index:1;}
 
-  .hero{text-align:center;margin-bottom:2rem;}
-  .hero h1{font-size:clamp(2rem,6vw,2.8rem);font-weight:700;font-style:italic;color:var(--rose-600);}
-  .hero p{margin-top:.6rem;color:var(--ink-soft);font-style:italic;}
+  .hero{text-align:center;margin-bottom:1.4rem;}
+  .hero h1{
+    font-size:clamp(2.4rem,7vw,3.6rem);font-weight:700;font-style:italic;
+    background:linear-gradient(135deg,var(--rose-500),var(--rose-600) 45%,var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 10px rgba(214,127,153,.25));
+  }
+  .hero p{margin-top:.6rem;color:var(--ink-soft);font-style:italic;font-size:1.05rem;}
+  .hero .wave{font-size:1.6rem;display:inline-block;animation:wave 2.4s ease infinite;transform-origin:70% 70%;}
+  @keyframes wave{0%,60%,100%{transform:rotate(0);}10%,30%{transform:rotate(16deg);}20%,40%{transform:rotate(-8deg);}}
 
-  .panel{background:#fff;border:1px solid var(--milk-300);border-radius:26px;
-    box-shadow:var(--shadow-soft);padding:1.8rem;margin-bottom:2rem;}
-  .panel h2{font-size:1.2rem;font-weight:700;color:var(--rose-600);font-style:italic;
+  /* vibe ticker */
+  .ticker{
+    text-align:center;font-weight:700;font-style:italic;color:var(--rose-600);
+    background:rgba(255,255,255,.75);border:1.5px dashed var(--rose-400);border-radius:999px;
+    padding:.55rem 1.4rem;margin:0 auto 2.2rem;max-width:560px;font-size:.9rem;
+    animation:tickFade .5s ease;box-shadow:0 4px 14px rgba(214,127,153,.12);
+  }
+  @keyframes tickFade{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+
+  .panel{background:rgba(255,255,255,.92);border:1px solid var(--milk-300);border-radius:28px;
+    box-shadow:var(--shadow-soft);padding:1.9rem;margin-bottom:2.2rem;position:relative;overflow:hidden;}
+  .panel::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
+    background:linear-gradient(90deg,var(--rose-400),var(--gold),var(--rose-500),var(--rose-400));
+    background-size:200% 100%;animation:shimmer 4s linear infinite;}
+  @keyframes shimmer{to{background-position:200% 0;}}
+  .panel h2{font-size:1.25rem;font-weight:700;color:var(--rose-600);font-style:italic;
     margin-bottom:1rem;text-align:center;}
   label{display:block;font-size:.78rem;font-weight:700;color:var(--rose-600);text-transform:uppercase;
     letter-spacing:1px;margin:.8rem 0 .35rem;}
   input,textarea{
     width:100%;padding:.85rem 1rem;border:1.5px solid var(--milk-300);border-radius:14px;
     font:inherit;font-size:.95rem;background:var(--milk-50);color:var(--ink);outline:none;
-    transition:border .2s, box-shadow .2s;}
-  input:focus,textarea:focus{border-color:var(--rose-400);box-shadow:0 0 0 4px var(--milk-100);}
-  textarea{min-height:110px;resize:vertical;}
+    transition:border .2s, box-shadow .2s, transform .2s;}
+  input:focus,textarea:focus{border-color:var(--rose-400);box-shadow:0 0 0 4px rgba(232,164,184,.18);transform:translateY(-1px);}
+  textarea{min-height:110px;resize:vertical;font-size:1rem;}
   .hint{font-size:.78rem;color:var(--ink-soft);text-align:right;margin-top:.3rem;}
   .status{text-align:center;margin-top:.9rem;font-weight:700;font-size:.9rem;min-height:1.3rem;}
   .status.ok{color:#15803d;}
@@ -67,33 +99,70 @@
     cursor:pointer;text-decoration:underline;}
   .full{width:100%;margin-top:1.2rem;}
 
-  .post{background:#fff;border:1px solid var(--milk-300);border-radius:20px;
-    box-shadow:var(--shadow-soft);padding:1.3rem 1.4rem;margin-bottom:1.2rem;}
-  .post-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem;}
-  .avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    font-size:1.15rem;color:#fff;font-weight:700;flex:0 0 auto;
-    background:linear-gradient(135deg,var(--rose-400),var(--rose-600));
+  /* avatar picker */
+  .avatar-grid{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.4rem;}
+  .avatar-opt{
+    width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:1.35rem;cursor:pointer;background:var(--milk-100);border:2px solid var(--milk-300);
+    transition:transform .15s, border .15s, background .15s;user-select:none;}
+  .avatar-opt:hover{transform:scale(1.15) rotate(-6deg);}
+  .avatar-opt.picked{border-color:var(--rose-500);background:#fff;
+    box-shadow:0 0 0 3px rgba(214,127,153,.25);transform:scale(1.12);}
+
+  /* emoji quick bar */
+  .emoji-bar{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem;}
+  .emoji-bar button{border:1.5px solid var(--milk-300);background:var(--milk-50);border-radius:999px;
+    font-size:1.05rem;padding:.25rem .6rem;cursor:pointer;transition:transform .15s;}
+  .emoji-bar button:hover{transform:scale(1.25) rotate(-8deg);background:#fff;}
+
+  /* posts */
+  .post{border-radius:24px;padding:1.35rem 1.45rem;margin-bottom:1.3rem;border:1px solid rgba(214,127,153,.22);
+    box-shadow:var(--shadow-soft);transition:transform .25s, box-shadow .25s;position:relative;overflow:hidden;}
+  .post:hover{transform:translateY(-5px) rotate(-.4deg);box-shadow:var(--shadow-pop);}
+  .p0{background:linear-gradient(150deg,#fffdf8,#fdeef3);}
+  .p1{background:linear-gradient(150deg,#fffdf8,#eef7f0);}
+  .p2{background:linear-gradient(150deg,#fffdf8,#eef2fd);}
+  .p3{background:linear-gradient(150deg,#fffdf8,#fdf3e3);}
+  .post-head{display:flex;align-items:center;gap:.75rem;margin-bottom:.55rem;}
+  .avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:1.3rem;flex:0 0 auto;background:#fff;border:2px solid var(--rose-400);
     box-shadow:0 4px 10px rgba(214,127,153,.3);}
   .author{font-weight:700;color:var(--rose-600);}
   .when{font-size:.75rem;color:var(--ink-soft);}
-  .post-body{font-size:1.02rem;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;}
-  .post-actions{display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap;}
-  .act{border:1.5px solid var(--milk-300);background:var(--milk-50);color:var(--ink-soft);
-    font:inherit;font-size:.8rem;font-weight:700;padding:.4rem .9rem;border-radius:999px;cursor:pointer;
-    transition:transform .15s, background .15s;}
-  .act:hover{transform:translateY(-2px);background:var(--milk-100);}
-  .act.liked{color:var(--rose-600);border-color:var(--rose-400);background:#fff;}
-  .comments{margin-top:.9rem;border-top:1px dashed var(--milk-300);padding-top:.8rem;display:none;}
-  .comments.open{display:block;}
-  .comment{font-size:.88rem;padding:.45rem 0;border-bottom:1px dashed var(--milk-200);}
+  .post-body{font-size:1.04rem;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;}
+  .reactions{display:flex;gap:.4rem;margin-top:.85rem;flex-wrap:wrap;}
+  .react{border:1.5px solid rgba(214,127,153,.3);background:rgba(255,255,255,.75);color:var(--ink-soft);
+    font:inherit;font-size:.85rem;font-weight:700;padding:.35rem .75rem;border-radius:999px;cursor:pointer;
+    transition:transform .15s, background .15s, border .15s;}
+  .react:hover{transform:scale(1.12) rotate(-4deg);background:#fff;}
+  .react.mine{background:#fff;border-color:var(--rose-500);color:var(--rose-600);
+    box-shadow:0 0 0 2px rgba(214,127,153,.25);}
+  .comments{margin-top:.9rem;border-top:1px dashed var(--rose-400);padding-top:.8rem;display:none;}
+  .comments.open{display:block;animation:tickFade .3s ease;}
+  .comment{font-size:.9rem;padding:.5rem 0;border-bottom:1px dashed var(--milk-300);}
   .comment:last-of-type{border-bottom:none;}
   .comment b{color:var(--rose-600);}
   .comment-form{display:flex;gap:.5rem;margin-top:.7rem;}
-  .comment-form input{flex:1 1 auto;padding:.6rem .8rem;font-size:.88rem;}
-  .comment-form .act{flex:0 0 auto;}
+  .comment-form input{flex:1 1 auto;padding:.6rem .85rem;font-size:.88rem;}
+  .comment-form .react{flex:0 0 auto;}
+
+  .me-card{
+    display:flex;align-items:center;gap:.9rem;background:rgba(255,255,255,.9);
+    border:1.5px solid var(--milk-300);border-radius:20px;padding:.9rem 1.2rem;margin-bottom:1.6rem;
+    box-shadow:var(--shadow-soft);}
+  .me-avatar{width:52px;height:52px;font-size:1.6rem;}
+  .me-name{font-weight:700;color:var(--rose-600);font-size:1.05rem;}
+  .me-sub{font-size:.8rem;color:var(--ink-soft);}
+
+  /* confetti */
+  .confetti{position:fixed;top:-40px;z-index:2000;pointer-events:none;font-size:1.4rem;
+    animation:fall linear forwards;}
+  @keyframes fall{
+    to{transform:translateY(110vh) rotate(720deg);opacity:.2;}
+  }
 
   footer{text-align:center;padding:2rem;color:var(--ink-soft);font-weight:600;
-    border-top:1px solid var(--milk-300);margin-top:3rem;}
+    border-top:1px solid var(--milk-300);margin-top:3rem;font-style:italic;}
 
   [hidden]{display:none!important;}
   @media(max-width:600px){
@@ -109,9 +178,11 @@
 <div class="float f2">✨</div>
 <div class="float f3">💗</div>
 <div class="float f4">🥛</div>
+<div class="float f5">🌸</div>
+<div class="float f6">🫧</div>
 
 <nav>
-  <div class="logo">pilip 🐬</div>
+  <div class="logo"><span class="dolphin">🐬</span> pilip</div>
   <div class="nav-right">
     <span class="whoami" id="whoami" hidden></span>
     <button class="pill-btn grad" id="authToggleBtn" type="button">Log in</button>
@@ -121,16 +192,21 @@
 
 <main>
   <section class="hero">
-    <h1>Welcome to Pilip</h1>
-    <p>a tiny cozy social network — post, like, comment 💗</p>
+    <h1>Pilip <span class="wave">👋</span></h1>
+    <p>the coziest corner of the internet — post, react, vibe 🫧</p>
   </section>
+
+  <div class="ticker" id="ticker">🐬 pilip is loading good vibes…</div>
 
   <!-- AUTH -->
   <section class="panel" id="authPanel">
-    <h2 id="authTitle">Join Pilip 🐬</h2>
+    <h2 id="authTitle">Join the pod 🐬</h2>
     <form id="authForm" novalidate>
       <label for="authName">Display name</label>
       <input id="authName" type="text" maxlength="40" placeholder="e.g. Milk Star">
+
+      <label>Pick your spirit emoji</label>
+      <div class="avatar-grid" id="avatarGrid"></div>
 
       <label for="authEmail">Email</label>
       <input id="authEmail" type="email" placeholder="you@example.com" required>
@@ -141,30 +217,40 @@
       <button class="pill-btn grad full" type="submit" id="authSubmit">Create account 🐬</button>
       <div class="status" id="authStatus" role="status" aria-live="polite"></div>
       <div class="switch" id="authSwitch">
-        Already have an account? <button type="button" id="switchMode">Log in</button>
+        Already swimming here? <button type="button" id="switchMode">Log in</button>
       </div>
     </form>
   </section>
 
+  <!-- ME -->
+  <div class="me-card" id="meCard" hidden>
+    <div class="avatar me-avatar" id="meAvatar">🐬</div>
+    <div>
+      <div class="me-name" id="meName"></div>
+      <div class="me-sub" id="meSub">welcome back to the pod 💗</div>
+    </div>
+  </div>
+
   <!-- COMPOSER -->
   <section class="panel" id="composerPanel" hidden>
-    <h2>What's new? ✨</h2>
+    <h2>What's bubbling? 🫧</h2>
     <form id="postForm" novalidate>
       <textarea id="postBody" maxlength="500" placeholder="Share something cozy…" required></textarea>
+      <div class="emoji-bar" id="emojiBar"></div>
       <div class="hint"><span id="charsLeft">500</span> characters left</div>
-      <button class="pill-btn grad full" type="submit" id="postBtn">Post it 🐬</button>
+      <button class="pill-btn grad full" type="submit" id="postBtn">Splash it! 🌊</button>
       <div class="status" id="postStatus" role="status" aria-live="polite"></div>
     </form>
   </section>
 
   <!-- FEED -->
   <section id="feed">
-    <h2 style="text-align:center;font-style:italic;color:var(--rose-600);margin-bottom:1.2rem;">The feed 🌸</h2>
+    <h2 style="text-align:center;font-style:italic;color:var(--rose-600);margin-bottom:1.2rem;">The lagoon 🌸</h2>
     <div id="feedList"></div>
   </section>
 </main>
 
-<footer>pilip 🐬 · made with milk and love · powered by Supabase</footer>
+<footer>pilip 🐬 · swim cozy · powered by milk &amp; Supabase</footer>
 
 <script>
   // SUPABASE SETTINGS (Pilip project)
@@ -172,6 +258,19 @@
   var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_RX35Bj_nV4Rg1wQSA6sRMg_fYvoexG5";
 
   var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  // ---------- fun constants ----------
+  var AVATARS = ["🐬","🐳","🌸","🦋","🍓","⭐","🌙","🧸","🍧","🐰","💾","🫧"];
+  var REACTIONS = ["🐬","💗","✨","🥛","😂","😮"];
+  var QUICK_EMOJI = ["🐬","💗","✨","🥛","😂","🌙","🍓","🫧","🎉","🥹"];
+  var TICKER_LINES = [
+    "🐬 dolphins never swim alone — say hi to someone today",
+    "💗 react with your favorite emoji, not just a boring like",
+    "🥛 a post a day keeps the sadness away",
+    "✨ your vibe attracts your pod",
+    "🫧 fresh posts float in every 20 seconds",
+    "🌙 late night scrolling is self-care too"
+  ];
 
   // ---------- elements ----------
   var whoami = document.getElementById("whoami");
@@ -186,18 +285,23 @@
   var authSubmit = document.getElementById("authSubmit");
   var authStatus = document.getElementById("authStatus");
   var switchModeBtn = document.getElementById("switchMode");
-  var authSwitch = document.getElementById("authSwitch");
   var composerPanel = document.getElementById("composerPanel");
+  var meCard = document.getElementById("meCard");
+  var meAvatar = document.getElementById("meAvatar");
+  var meName = document.getElementById("meName");
   var postForm = document.getElementById("postForm");
   var postBody = document.getElementById("postBody");
   var charsLeft = document.getElementById("charsLeft");
   var postBtn = document.getElementById("postBtn");
   var postStatus = document.getElementById("postStatus");
   var feedList = document.getElementById("feedList");
+  var ticker = document.getElementById("ticker");
+  var avatarGrid = document.getElementById("avatarGrid");
+  var emojiBar = document.getElementById("emojiBar");
 
   var currentUser = null;
   var signupMode = true;
-  var likedPostIds = {};
+  var pickedAvatar = AVATARS[0];
 
   function setAuthStatus(text, type) {
     authStatus.textContent = text;
@@ -208,14 +312,71 @@
     postStatus.className = "status" + (type ? " " + type : "");
   }
 
+  // ---------- ticker ----------
+  var tickIndex = 0;
+  function nextTick() {
+    tickIndex = (tickIndex + 1) % TICKER_LINES.length;
+    ticker.style.animation = "none";
+    void ticker.offsetWidth; // restart the fade animation
+    ticker.style.animation = "";
+    ticker.textContent = TICKER_LINES[tickIndex];
+  }
+  setInterval(nextTick, 4500);
+
+  // ---------- avatar picker ----------
+  function buildAvatarGrid() {
+    avatarGrid.replaceChildren();
+    AVATARS.forEach(function (emo) {
+      var el = document.createElement("div");
+      el.className = "avatar-opt" + (emo === pickedAvatar ? " picked" : "");
+      el.textContent = emo;
+      el.addEventListener("click", function () {
+        pickedAvatar = emo;
+        Array.prototype.forEach.call(avatarGrid.children, function (c) { c.classList.remove("picked"); });
+        el.classList.add("picked");
+      });
+      avatarGrid.appendChild(el);
+    });
+  }
+  buildAvatarGrid();
+
+  // ---------- emoji quick bar ----------
+  QUICK_EMOJI.forEach(function (emo) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = emo;
+    b.addEventListener("click", function () {
+      postBody.value = (postBody.value + " " + emo).trim();
+      postBody.dispatchEvent(new Event("input"));
+      postBody.focus();
+    });
+    emojiBar.appendChild(b);
+  });
+
+  // ---------- confetti ----------
+  function confetti() {
+    var pieces = ["🐬","✨","💗","🥛","🎉","🌸","🫧"];
+    for (var i = 0; i < 18; i++) {
+      var s = document.createElement("span");
+      s.className = "confetti";
+      s.textContent = pieces[Math.floor(Math.random() * pieces.length)];
+      s.style.left = (Math.random() * 100) + "vw";
+      s.style.animationDuration = (2 + Math.random() * 1.6) + "s";
+      s.style.fontSize = (1 + Math.random() * 1.2) + "rem";
+      document.body.appendChild(s);
+      setTimeout(function (el) { return function () { el.remove(); }; }(s), 3800);
+    }
+  }
+
   // ---------- auth panel mode ----------
   function setMode(signup) {
     signupMode = signup;
-    authTitle.textContent = signup ? "Join Pilip 🐬" : "Welcome back 💗";
+    authTitle.textContent = signup ? "Join the pod 🐬" : "Welcome back 💗";
     authSubmit.textContent = signup ? "Create account 🐬" : "Log in 💗";
     authName.parentElement.hidden = !signup;
-    authSwitch.firstChild.textContent = signup
-      ? "Already have an account? "
+    avatarGrid.parentElement.hidden = !signup;
+    document.getElementById("authSwitch").firstChild.textContent = signup
+      ? "Already swimming here? "
       : "New here? ";
     switchModeBtn.textContent = signup ? "Log in" : "Create account";
     setAuthStatus("");
@@ -253,7 +414,7 @@
         var res = await client.auth.signUp({
           email: email,
           password: pass,
-          options: { data: { username: name.slice(0, 40) } }
+          options: { data: { username: name.slice(0, 40), avatar: pickedAvatar } }
         });
         error = res.error;
       } else {
@@ -292,15 +453,23 @@
     var meta = currentUser.user_metadata || {};
     return meta.username || (currentUser.email || "someone").split("@")[0];
   }
+  function myAvatar() {
+    if (!currentUser) return "🐬";
+    var meta = currentUser.user_metadata || {};
+    return meta.avatar || "🐬";
+  }
 
   function renderAuthState() {
     if (currentUser) {
       whoami.hidden = false;
-      whoami.textContent = "🐬 " + myUsername();
+      whoami.textContent = myAvatar() + " " + myUsername();
       authToggleBtn.hidden = true;
       logoutBtn.hidden = false;
       authPanel.hidden = true;
       composerPanel.hidden = false;
+      meCard.hidden = false;
+      meAvatar.textContent = myAvatar();
+      meName.textContent = myUsername();
     } else {
       whoami.hidden = true;
       authToggleBtn.hidden = false;
@@ -308,6 +477,7 @@
       logoutBtn.hidden = true;
       authPanel.hidden = false;
       composerPanel.hidden = true;
+      meCard.hidden = true;
     }
   }
 
@@ -323,13 +493,14 @@
     if (!text) { setPostStatus("Write something first ✨", "err"); return; }
 
     postBtn.disabled = true;
-    postBtn.textContent = "posting…";
+    postBtn.textContent = "splashing…";
 
     var error = null;
     try {
       var res = await client.from("posts").insert({
         user_id: currentUser.id,
         username: myUsername().slice(0, 40),
+        avatar: myAvatar(),
         body: text.slice(0, 500)
       });
       error = res.error;
@@ -338,24 +509,19 @@
     }
 
     postBtn.disabled = false;
-    postBtn.textContent = "Post it 🐬";
+    postBtn.textContent = "Splash it! 🌊";
 
     if (error) { setPostStatus(error.message, "err"); return; }
 
     postForm.reset();
     charsLeft.textContent = "500";
-    setPostStatus("Posted! 🐬✨", "ok");
+    setPostStatus("Splashed into the lagoon! 🌊✨", "ok");
+    confetti();
     await loadFeed();
     setTimeout(function () { setPostStatus(""); }, 2500);
   });
 
   // ---------- helpers ----------
-  function escapeHtml(text) {
-    var div = document.createElement("div");
-    div.textContent = text || "";
-    return div.innerHTML;
-  }
-
   function timeAgo(value) {
     var then = new Date(value).getTime();
     if (Number.isNaN(then)) return "";
@@ -366,17 +532,13 @@
     return Math.floor(s / 86400) + "d ago";
   }
 
-  function initialOf(name) {
-    return (name || "?").trim().charAt(0).toUpperCase() || "?";
-  }
-
   // ---------- feed ----------
   async function loadFeed() {
     var data = null, error = null;
     try {
       var res = await client
         .from("posts")
-        .select("id, user_id, username, body, created_at, likes(count), comments(id)")
+        .select("id, user_id, username, avatar, body, created_at, reactions(emoji, user_id), comments(id)")
         .order("created_at", { ascending: false })
         .limit(100);
       data = res.data; error = res.error;
@@ -388,20 +550,11 @@
       console.error(error);
       feedList.replaceChildren();
       var errBox = document.createElement("div");
-      errBox.className = "post";
-      errBox.innerHTML = "<b>Could not load the feed.</b><br><span style=\"color:#8a7666;font-size:.88rem;\">" +
-        "Did you run the Pilip SQL in Supabase? Is the publishable key correct?</span>";
+      errBox.className = "post p0";
+      errBox.innerHTML = "<b>🚧 The lagoon is not connected yet.</b><br>" +
+        "<span style=\"color:#8a7666;font-size:.88rem;\">Run the Pilip SQL in Supabase and check the publishable key.</span>";
       feedList.appendChild(errBox);
       return;
-    }
-
-    // my likes (for highlighting)
-    likedPostIds = {};
-    if (currentUser) {
-      try {
-        var mine = await client.from("likes").select("post_id").eq("user_id", currentUser.id);
-        if (mine.data) mine.data.forEach(function (l) { likedPostIds[l.post_id] = true; });
-      } catch (e) {}
     }
 
     renderFeed(data || []);
@@ -412,26 +565,31 @@
 
     if (!rows.length) {
       var empty = document.createElement("div");
-      empty.className = "post";
-      empty.innerHTML = "<b>No posts yet 🌱</b><br><span style=\"color:#8a7666;font-size:.88rem;\">" +
-        "Be the very first — post something cozy!</span>";
+      empty.className = "post p0";
+      empty.innerHTML = "<b>🌱 The lagoon is calm… too calm!</b><br>" +
+        "<span style=\"color:#8a7666;font-size:.88rem;\">Be the first to splash in!</span>";
       feedList.appendChild(empty);
       return;
     }
 
-    rows.forEach(function (row) {
-      var likeCount = (row.likes && row.likes[0] && row.likes[0].count) || 0;
+    rows.forEach(function (row, i) {
+      // count reactions per emoji
+      var counts = {};
+      var mineSet = {};
+      (row.reactions || []).forEach(function (r) {
+        counts[r.emoji] = (counts[r.emoji] || 0) + 1;
+        if (currentUser && r.user_id === currentUser.id) mineSet[r.emoji] = true;
+      });
       var commentCount = (row.comments && row.comments.length) || 0;
-      var isLiked = !!likedPostIds[row.id];
 
       var post = document.createElement("article");
-      post.className = "post";
+      post.className = "post p" + (i % 4);
 
       var head = document.createElement("div");
       head.className = "post-head";
       var av = document.createElement("div");
       av.className = "avatar";
-      av.textContent = initialOf(row.username);
+      av.textContent = row.avatar || "🐬";
       var meta = document.createElement("div");
       var au = document.createElement("div");
       au.className = "author";
@@ -446,26 +604,29 @@
       body.className = "post-body";
       body.textContent = row.body;
 
-      var actions = document.createElement("div");
-      actions.className = "post-actions";
+      var reactRow = document.createElement("div");
+      reactRow.className = "reactions";
 
-      var likeBtn = document.createElement("button");
-      likeBtn.type = "button";
-      likeBtn.className = "act" + (isLiked ? " liked" : "");
-      likeBtn.textContent = (isLiked ? "💗 Liked" : "🤍 Like") + " · " + likeCount;
-      likeBtn.addEventListener("click", function () { toggleLike(row.id, likeBtn); });
+      REACTIONS.forEach(function (emo) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "react" + (mineSet[emo] ? " mine" : "");
+        var n = counts[emo] || 0;
+        btn.textContent = emo + (n ? " " + n : "");
+        btn.addEventListener("click", function () { toggleReaction(row.id, emo); });
+        reactRow.appendChild(btn);
+      });
 
       var commentBtn = document.createElement("button");
       commentBtn.type = "button";
-      commentBtn.className = "act";
-      commentBtn.textContent = "💬 Comments · " + commentCount;
+      commentBtn.className = "react";
+      commentBtn.textContent = "💬 " + (commentCount || "");
+      commentBtn.style.marginLeft = "auto";
 
-      actions.appendChild(likeBtn);
-      actions.appendChild(commentBtn);
+      reactRow.appendChild(commentBtn);
 
       var box = document.createElement("div");
       box.className = "comments";
-
       commentBtn.addEventListener("click", function () {
         box.classList.toggle("open");
         if (box.classList.contains("open") && !box.dataset.loaded) {
@@ -475,34 +636,26 @@
 
       post.appendChild(head);
       post.appendChild(body);
-      post.appendChild(actions);
+      post.appendChild(reactRow);
       post.appendChild(box);
       feedList.appendChild(post);
     });
   }
 
-  // ---------- likes ----------
-  async function toggleLike(postId, btn) {
-    if (!currentUser) {
-      btn.textContent = "Log in to like 💗";
-      setTimeout(function () { loadFeed(); }, 1200);
-      return;
-    }
-    var wasLiked = btn.classList.contains("liked");
-    btn.disabled = true;
-
+  // ---------- reactions ----------
+  async function toggleReaction(postId, emo) {
+    if (!currentUser) return;
     try {
-      if (wasLiked) {
-        await client.from("likes").delete()
-          .eq("post_id", postId).eq("user_id", currentUser.id);
+      var existing = await client.from("reactions")
+        .select("id").eq("post_id", postId).eq("user_id", currentUser.id).eq("emoji", emo);
+      if (existing.data && existing.data.length) {
+        await client.from("reactions").delete().eq("id", existing.data[0].id);
       } else {
-        await client.from("likes").insert({ post_id: postId, user_id: currentUser.id });
+        await client.from("reactions").insert({ post_id: postId, user_id: currentUser.id, emoji: emo });
       }
     } catch (e) {
       console.error(e);
     }
-
-    btn.disabled = false;
     await loadFeed();
   }
 
@@ -513,7 +666,7 @@
     try {
       var res = await client
         .from("comments")
-        .select("id, username, body, created_at")
+        .select("id, username, avatar, body, created_at")
         .eq("post_id", postId)
         .order("created_at", { ascending: true })
         .limit(50);
@@ -523,14 +676,12 @@
     }
 
     box.replaceChildren();
-    if (error) {
-      box.textContent = "Could not load comments.";
-      return;
-    }
+    if (error) { box.textContent = "Could not load comments."; return; }
 
     (data || []).forEach(function (c) {
       var item = document.createElement("div");
       item.className = "comment";
+      item.textContent = (c.avatar || "🐬") + " ";
       var b = document.createElement("b");
       b.textContent = c.username || "someone";
       item.appendChild(b);
@@ -553,7 +704,7 @@
     input.placeholder = currentUser ? "Write a comment…" : "Log in to comment 💗";
     var send = document.createElement("button");
     send.type = "submit";
-    send.className = "act";
+    send.className = "react";
     send.textContent = "Send 💗";
     form.appendChild(input);
     form.appendChild(send);
@@ -572,6 +723,7 @@
           post_id: postId,
           user_id: currentUser.id,
           username: myUsername().slice(0, 40),
+          avatar: myAvatar(),
           body: text.slice(0, 300)
         });
         error2 = r2.error;
@@ -590,7 +742,7 @@
   // ---------- start + auto-refresh ----------
   renderAuthState();
   loadFeed();
-  setInterval(loadFeed, 20000); // the feed refreshes itself every 20 s
+  setInterval(loadFeed, 20000); // fresh posts float in every 20 s
 </script>
 
 </body>
